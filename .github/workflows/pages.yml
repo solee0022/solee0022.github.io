@@ -18,8 +18,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
-      - name: Build website from profile
-        run: python3 build.py --web-only
+      - name: Install CV PDF dependency
+        run: python3 -m pip install reportlab==4.4.9
+      - name: Build website and CV PDF from profile
+        run: python3 build.py
       - name: Check local links and figures
         run: python3 validate_site.py
       - name: Configure Pages

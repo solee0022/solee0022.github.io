@@ -156,17 +156,17 @@
     "experience": [
       {
         "title": "AI Researcher · KT",
-        "detail": "SoundAI Team",
+        "detail": "SoundAI Team\nDesigned barge-in and proactive interaction data for a 3B-parameter full-duplex speech language model for banking customer service.\nConstructed 5 million multilingual conversational training examples in Korean, English, and Chinese, focusing on multi-turn context consistency and diverse user circumstances and goals.",
         "dates": "Jul. 2025 – Present"
       },
       {
         "title": "Research Intern · KT",
-        "detail": "SoundAI Team",
+        "detail": "SoundAI Team\nDeveloped ASR post-processing methods using large language models.",
         "dates": "Jul. 2024 – Aug. 2024"
       },
       {
         "title": "Research Intern · Industrial Bank of Korea (IBK)",
-        "detail": "Big Data Center",
+        "detail": "Big Data Center\nDeveloped a company–applicant matching and recommendation service by analyzing resume text and company hiring requirements.",
         "dates": "May 2022 – Jul. 2022"
       }
     ],

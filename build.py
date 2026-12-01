@@ -30,7 +30,7 @@ def entries(key):
             role, _, organization = x['title'].partition(' · ')
             team, *responsibilities = x['detail'].split('\n')
             bullets = '<ul>'+''.join('<li>'+e(item)+'</li>' for item in responsibilities)+'</ul>' if responsibilities else ''
-            rows.append('<div class="entry"><div><strong style="font-weight:650">• '+e(role)+', '+e(organization)+'</strong><p><em>'+e(team)+'</em> · Seoul, South Korea</p>'+bullets+'</div><time>'+e(x['dates'])+'</time></div>')
+            rows.append('<div class="entry"><div><strong style="font-weight:650">• '+e(organization)+'</strong><p><em>'+e(role)+',</em> '+e(team)+'</p>'+bullets+'</div><time>Seoul, South Korea<br>'+e(x['dates'])+'</time></div>')
         return ''.join(rows)
     return ''.join(f'<div class="entry"><div><strong>{("• " if key == "education" else "")}{e(x["title"])}</strong><p>{detail_text(x["detail"])}</p></div><time>{e(x["dates"])}</time></div>' for x in D[key])
 
@@ -73,45 +73,14 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.pagesizes import A4 as letter
 from reportlab.lib.enums import TA_RIGHT
 
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
-import hashlib, urllib.request
-font_dir = OUT / 'assets' / 'fonts'
-font_dir.mkdir(parents=True, exist_ok=True)
-font_path = font_dir / 'cmunrm.ttf'
-if not font_path.exists():
-    urllib.request.urlretrieve('https://raw.githubusercontent.com/dominictarr/computer-modern/master/serif/cmunrm.ttf', font_path)
-if hashlib.sha256(font_path.read_bytes()).hexdigest() != '3deb3c529a46d391eaad2e2b896824013d4e1922419c91ab6cb75c40db97c3f2':
-    raise ValueError('Unexpected CV font contents')
-pdfmetrics.registerFont(TTFont('CMU', str(font_path)))
-font_path = font_dir / 'cmunbx.ttf'
-if not font_path.exists():
-    urllib.request.urlretrieve('https://raw.githubusercontent.com/dominictarr/computer-modern/master/serif/cmunbx.ttf', font_path)
-if hashlib.sha256(font_path.read_bytes()).hexdigest() != '643afcc8fc9a526cd060f37459f050f03156f0a593779d87b8ad21f937757a31':
-    raise ValueError('Unexpected CV font contents')
-pdfmetrics.registerFont(TTFont('CMU-Bold', str(font_path)))
-font_path = font_dir / 'cmunti.ttf'
-if not font_path.exists():
-    urllib.request.urlretrieve('https://raw.githubusercontent.com/dominictarr/computer-modern/master/serif/cmunti.ttf', font_path)
-if hashlib.sha256(font_path.read_bytes()).hexdigest() != 'acd86b2806441b277361e1dfe2d64c26038ba727c6e69fbdfff6ddb8f6446478':
-    raise ValueError('Unexpected CV font contents')
-pdfmetrics.registerFont(TTFont('CMU-Italic', str(font_path)))
-font_path = font_dir / 'cmunbi.ttf'
-if not font_path.exists():
-    urllib.request.urlretrieve('https://raw.githubusercontent.com/dominictarr/computer-modern/master/serif/cmunbi.ttf', font_path)
-if hashlib.sha256(font_path.read_bytes()).hexdigest() != '570dbbba9377d7d2fbdf544ae0dfd751614d90446a6229e7cf4b6a4cf97349ab':
-    raise ValueError('Unexpected CV font contents')
-pdfmetrics.registerFont(TTFont('CMU-BoldItalic', str(font_path)))
-pdfmetrics.registerFontFamily('CMU',normal='CMU',bold='CMU-Bold',italic='CMU-Italic',boldItalic='CMU-BoldItalic')
-
 styles = {
- 'body': ParagraphStyle('Body',fontName='CMU',fontSize=10,leading=13),
- 'name': ParagraphStyle('Name',fontName='CMU-Bold',fontSize=18,leading=21),
- 'right': ParagraphStyle('Right',fontName='CMU',fontSize=10,leading=13,alignment=TA_RIGHT),
- 'section': ParagraphStyle('Section',fontName='CMU',fontSize=12,leading=12,spaceBefore=4,spaceAfter=1,keepWithNext=True),
- 'responsibility': ParagraphStyle('Responsibility',fontName='CMU',fontSize=10,leading=13,leftIndent=20,bulletIndent=9,bulletFontName='CMU',bulletFontSize=7),
- 'paper_detail': ParagraphStyle('PaperDetail',fontName='CMU',fontSize=10,leading=13,leftIndent=11),
- 'paper': ParagraphStyle('Paper',fontName='CMU',fontSize=10,leading=13,leftIndent=11,firstLineIndent=0,bulletIndent=0),
+ 'body': ParagraphStyle('Body',fontName='Times-Roman',fontSize=10,leading=13),
+ 'name': ParagraphStyle('Name',fontName='Times-Bold',fontSize=18,leading=21),
+ 'right': ParagraphStyle('Right',fontName='Times-Roman',fontSize=10,leading=13,alignment=TA_RIGHT),
+ 'section': ParagraphStyle('Section',fontName='Times-Roman',fontSize=12,leading=12,spaceBefore=4,spaceAfter=1,keepWithNext=True),
+ 'responsibility': ParagraphStyle('Responsibility',fontName='Times-Roman',fontSize=10,leading=13,leftIndent=20,bulletIndent=9,bulletFontName='Times-Roman',bulletFontSize=7),
+ 'paper_detail': ParagraphStyle('PaperDetail',fontName='Times-Roman',fontSize=10,leading=13,leftIndent=11),
+ 'paper': ParagraphStyle('Paper',fontName='Times-Roman',fontSize=10,leading=13,leftIndent=11,firstLineIndent=0,bulletIndent=0),
 }
 def para(text,sty='body'):
  text=text.replace('–','-').replace('—','-')
@@ -142,7 +111,7 @@ section('Research & Industry Experience')
 for x in D['experience']:
  role,_,org=x['title'].partition(' · ')
  team, *responsibilities = x['detail'].split('\n')
- items = [row('• <b>'+e(role)+', '+e(org)+'</b>',e(x['dates'])),para('<i>'+e(team)+'</i> · Seoul, South Korea','paper_detail')]
+ items = [row('• <b>'+e(org)+'</b>','Seoul, South Korea'),row('<i>'+e(role)+',</i> '+e(team),e(x['dates']),indent=11)]
  items += [Paragraph(e(item), styles['responsibility'], bulletText='o') for item in responsibilities]
  story.append(KeepTogether(items+[Spacer(1,3)]))
 section('Conference Publications')
@@ -153,17 +122,19 @@ for p in D['publications']:
  story.append(KeepTogether([para('• '+title,'paper'),para(authors,'paper_detail'),para('<i>'+venue+'</i>','paper_detail'),Spacer(1,3)]))
 story.append(para('* Equal contribution (co-first authors).'))
 # Flow continuously without a forced page break.
+review_start = len(story)
 section('Manuscripts Under Review')
 for p in D.get('under_review',[]):
  authors=e(p['authors']).replace('Solee Im','<b>Solee Im</b>')
  story.append(KeepTogether([para('• <b>'+e(p['title'])+'</b>','paper'),para(authors,'paper_detail'),para('<i>Under review, '+e(p['venue'])+'</i>','paper_detail'),Spacer(1,3)]))
 story.append(para('* Equal contribution (co-first authors).'))
+story[review_start:] = [KeepTogether(story[review_start:])]
 for key,label in [('awards','Honors & Awards'),('service','Teaching & Academic Service')]:
  section(label)
  for x in D[key]:
   story.append(KeepTogether([row('• <b>'+e(x['title'])+'</b> — '+e(x['detail']),e(x['dates'])),Spacer(1,3)]))
 def footer(c,doc):
- c.setFont('CMU',9)
+ c.setFont('Times-Roman',9)
  c.drawString(48,25,'Solee Im | Curriculum Vitae')
  c.drawRightString(letter[0]-48,25,str(doc.page))
 doc=SimpleDocTemplate(str(OUT/'Solee_Im_CV.pdf'),pagesize=letter,leftMargin=34,rightMargin=34,topMargin=24,bottomMargin=30,title='Solee Im - Curriculum Vitae',author='Solee Im')

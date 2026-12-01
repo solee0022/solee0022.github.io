@@ -156,7 +156,7 @@
     "experience": [
       {
         "title": "AI Researcher · KT",
-        "detail": "SoundAI Team\nDesigned training data for barge-in handling and proactive responses in a 3B-parameter full-duplex speech language model for banking customer service.\nConstructed 5 million multilingual, multi-turn conversational training examples for banking customer service in Korean, English, and Chinese.",
+        "detail": "SoundAI Team\nDesigned training data for barge-in handling and proactive responses in a 3B-parameter full-duplex speech language model.\nConstructed 5 million multilingual, multi-turn conversational training examples for banking customer service in Korean, English, and Chinese.",
         "dates": "Jul. 2025 – Present"
       },
       {

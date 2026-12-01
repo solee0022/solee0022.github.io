@@ -118,7 +118,9 @@ def row(left,right,name=False):
  return t
 story=[row(e(D['name']),'<link href="mailto:'+e(D['email'])+'">'+e(D['email'])+'</link>',True),row('<link href="https://solee0022.github.io">solee0022.github.io</link> | '+' | '.join('<link href="'+e(u)+'">'+e(k)+'</link>' for k,u in D['links'].items()),e(D['location'])),Spacer(1,3)]
 def section(label):
- story.extend([para(label.upper(),'section'),HRFlowable(width='100%',thickness=.6,color='black',spaceAfter=2)])
+ rule = HRFlowable(width='100%',thickness=.6,color='black',spaceAfter=2)
+ rule.keepWithNext = True
+ story.extend([para(label.upper(),'section'),rule])
 section('Education')
 for x in D['education']:
  institution,_,location=x['title'].partition(' @ ')
@@ -144,10 +146,14 @@ for p in D.get('under_review',[]):
  authors=e(p['authors']).replace('Solee Im','<b>Solee Im</b>')
  story.append(KeepTogether([para('• <b>'+e(p['title'])+'</b>','paper'),para(authors,'paper_detail'),para('<i>Under review, '+e(p['venue'])+'</i>','paper_detail'),Spacer(1,3)]))
 story.append(para('* Equal contribution (co-first authors).'))
+story.append(PageBreak())
 section('Research & Industry Experience')
 for x in D['experience']:
  role,_,org=x['title'].partition(' · ')
- story.append(KeepTogether([row('<b>'+e(org)+'</b> @Seoul, South Korea',e(x['dates'])),para('<i>'+e(role)+',</i> '+e(x['detail'])),Spacer(1,3)]))
+ team, *responsibilities = x['detail'].split('\n')
+ items = [row('<b>'+e(org)+'</b> @Seoul, South Korea',e(x['dates'])),para('<i>'+e(role)+',</i> '+e(team))]
+ items += [para('• '+e(item),'paper') for item in responsibilities]
+ story.append(KeepTogether(items+[Spacer(1,3)]))
 for key,label in [('awards','Honors & Awards'),('service','Teaching & Academic Service')]:
  section(label)
  for x in D[key]:

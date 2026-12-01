@@ -69,30 +69,63 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, KeepTogethe
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.pagesizes import A4 as letter
 from reportlab.lib.enums import TA_RIGHT
+
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+import hashlib, urllib.request
+font_dir = OUT / 'assets' / 'fonts'
+font_dir.mkdir(parents=True, exist_ok=True)
+font_path = font_dir / 'cmunrm.ttf'
+if not font_path.exists():
+    urllib.request.urlretrieve('https://raw.githubusercontent.com/dominictarr/computer-modern/master/serif/cmunrm.ttf', font_path)
+if hashlib.sha256(font_path.read_bytes()).hexdigest() != '3deb3c529a46d391eaad2e2b896824013d4e1922419c91ab6cb75c40db97c3f2':
+    raise ValueError('Unexpected CV font contents')
+pdfmetrics.registerFont(TTFont('CMU', str(font_path)))
+font_path = font_dir / 'cmunbx.ttf'
+if not font_path.exists():
+    urllib.request.urlretrieve('https://raw.githubusercontent.com/dominictarr/computer-modern/master/serif/cmunbx.ttf', font_path)
+if hashlib.sha256(font_path.read_bytes()).hexdigest() != '643afcc8fc9a526cd060f37459f050f03156f0a593779d87b8ad21f937757a31':
+    raise ValueError('Unexpected CV font contents')
+pdfmetrics.registerFont(TTFont('CMU-Bold', str(font_path)))
+font_path = font_dir / 'cmunti.ttf'
+if not font_path.exists():
+    urllib.request.urlretrieve('https://raw.githubusercontent.com/dominictarr/computer-modern/master/serif/cmunti.ttf', font_path)
+if hashlib.sha256(font_path.read_bytes()).hexdigest() != 'acd86b2806441b277361e1dfe2d64c26038ba727c6e69fbdfff6ddb8f6446478':
+    raise ValueError('Unexpected CV font contents')
+pdfmetrics.registerFont(TTFont('CMU-Italic', str(font_path)))
+font_path = font_dir / 'cmunbi.ttf'
+if not font_path.exists():
+    urllib.request.urlretrieve('https://raw.githubusercontent.com/dominictarr/computer-modern/master/serif/cmunbi.ttf', font_path)
+if hashlib.sha256(font_path.read_bytes()).hexdigest() != '570dbbba9377d7d2fbdf544ae0dfd751614d90446a6229e7cf4b6a4cf97349ab':
+    raise ValueError('Unexpected CV font contents')
+pdfmetrics.registerFont(TTFont('CMU-BoldItalic', str(font_path)))
+pdfmetrics.registerFontFamily('CMU',normal='CMU',bold='CMU-Bold',italic='CMU-Italic',boldItalic='CMU-BoldItalic')
+
 styles = {
- 'body': ParagraphStyle('Body',fontName='Times-Roman',fontSize=10,leading=11),
- 'name': ParagraphStyle('Name',fontName='Times-Bold',fontSize=21,leading=25),
- 'right': ParagraphStyle('Right',fontName='Times-Roman',fontSize=10,leading=11,alignment=TA_RIGHT),
- 'section': ParagraphStyle('Section',fontName='Times-Roman',fontSize=12,leading=15,spaceBefore=4,spaceAfter=1,keepWithNext=True),
- 'paper_detail': ParagraphStyle('PaperDetail',fontName='Times-Roman',fontSize=10,leading=11,leftIndent=11),
- 'paper': ParagraphStyle('Paper',fontName='Times-Roman',fontSize=10,leading=11,leftIndent=11,firstLineIndent=0,bulletIndent=0),
+ 'body': ParagraphStyle('Body',fontName='CMU',fontSize=10,leading=11),
+ 'name': ParagraphStyle('Name',fontName='CMU-Bold',fontSize=18,leading=21),
+ 'right': ParagraphStyle('Right',fontName='CMU',fontSize=10,leading=12,alignment=TA_RIGHT),
+ 'section': ParagraphStyle('Section',fontName='CMU',fontSize=12,leading=12,spaceBefore=4,spaceAfter=1,keepWithNext=True),
+ 'paper_detail': ParagraphStyle('PaperDetail',fontName='CMU',fontSize=10,leading=12,leftIndent=11),
+ 'paper': ParagraphStyle('Paper',fontName='CMU',fontSize=10,leading=12,leftIndent=11,firstLineIndent=0,bulletIndent=0),
 }
 def para(text,sty='body'):
  text=text.replace('–','-').replace('—','-')
  return Paragraph(text[2:] if sty=='paper' and text.startswith('• ') else text,styles[sty],bulletText='•' if sty=='paper' else None)
 def row(left,right,name=False):
- t=Table([[para(left,'name' if name else 'body'),para(right,'right')]],colWidths=[letter[0]-264,168],hAlign='LEFT')
+ t=Table([[para(left,'name' if name else 'body'),para(right,'right')]],colWidths=[letter[0]-236,168],hAlign='LEFT')
  t.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(-1,-1),0),('RIGHTPADDING',(0,0),(-1,-1),0),('TOPPADDING',(0,0),(-1,-1),0),('BOTTOMPADDING',(0,0),(-1,-1),0)]))
  return t
 story=[row(e(D['name']),'<link href="mailto:'+e(D['email'])+'">'+e(D['email'])+'</link>',True),row('<link href="https://solee0022.github.io">solee0022.github.io</link> | '+' | '.join('<link href="'+e(u)+'">'+e(k)+'</link>' for k,u in D['links'].items()),e(D['location'])),Spacer(1,3)]
 def section(label):
- story.extend([para(label.upper(),'section'),HRFlowable(width='100%',thickness=.6,color='black',spaceAfter=4)])
+ story.extend([para(label.upper(),'section'),HRFlowable(width='100%',thickness=.6,color='black',spaceAfter=2)])
 section('Education')
 for x in D['education']:
  institution,_,location=x['title'].partition(' @ ')
  detail=x['detail'].split('\n')
  parts=[row('<b>'+e(institution)+'</b>',e(location)),row('<i>'+e(detail[0])+'</i>',e(x['dates']))]
- parts += [para(e(line)) for line in detail[1:]]
+ if len(detail)>1:
+  parts[1]=row('<i>'+e(detail[0])+'</i> · '+e(detail[1]),e(x['dates']))
  if institution=='POSTECH':
   parts.append(para('Advised by Prof. Gary Geunbae Lee, Prof. Jungseul Ok, and Prof. Yunsu Kim'))
  story.append(KeepTogether(parts+[Spacer(1,3)]))
@@ -120,9 +153,9 @@ for key,label in [('awards','Honors & Awards'),('service','Teaching & Academic S
  for x in D[key]:
   story.append(KeepTogether([row('<b>'+e(x['title'])+'</b> — '+e(x['detail']),e(x['dates'])),Spacer(1,3)]))
 def footer(c,doc):
- c.setFont('Times-Roman',9)
+ c.setFont('CMU',9)
  c.drawString(48,25,'Solee Im | Curriculum Vitae')
  c.drawRightString(letter[0]-48,25,str(doc.page))
-doc=SimpleDocTemplate(str(OUT/'Solee_Im_CV.pdf'),pagesize=letter,leftMargin=48,rightMargin=48,topMargin=24,bottomMargin=30,title='Solee Im - Curriculum Vitae',author='Solee Im')
+doc=SimpleDocTemplate(str(OUT/'Solee_Im_CV.pdf'),pagesize=letter,leftMargin=34,rightMargin=34,topMargin=24,bottomMargin=30,title='Solee Im - Curriculum Vitae',author='Solee Im')
 doc.build(story,onFirstPage=footer,onLaterPages=footer)
 print('Built homepage, online CV, and research-focused PDF CV.')

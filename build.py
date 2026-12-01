@@ -28,9 +28,11 @@ def entries(key):
         rows = []
         for x in D[key]:
             role, _, organization = x['title'].partition(' · ')
-            rows.append('<div class="entry"><div><strong style="font-weight:650">'+e(organization)+'</strong> @Seoul, South Korea<p><em>'+e(role)+',</em> '+detail_text(x['detail'])+'</p></div><time>'+e(x['dates'])+'</time></div>')
+            team, *responsibilities = x['detail'].split('\n')
+            bullets = '<ul>'+''.join('<li>'+e(item)+'</li>' for item in responsibilities)+'</ul>' if responsibilities else ''
+            rows.append('<div class="entry"><div><strong style="font-weight:650">• '+e(role)+', '+e(organization)+'</strong><p><em>'+e(team)+'</em> · Seoul, South Korea</p>'+bullets+'</div><time>'+e(x['dates'])+'</time></div>')
         return ''.join(rows)
-    return ''.join(f'<div class="entry"><div><strong>{e(x["title"])}</strong><p>{detail_text(x["detail"])}</p></div><time>{e(x["dates"])}</time></div>' for x in D[key])
+    return ''.join(f'<div class="entry"><div><strong>{("• " if key == "education" else "")}{e(x["title"])}</strong><p>{detail_text(x["detail"])}</p></div><time>{e(x["dates"])}</time></div>' for x in D[key])
 
 def additional_section(key, title):
     items = []
@@ -106,6 +108,7 @@ styles = {
  'name': ParagraphStyle('Name',fontName='CMU-Bold',fontSize=18,leading=21),
  'right': ParagraphStyle('Right',fontName='CMU',fontSize=10,leading=15,alignment=TA_RIGHT),
  'section': ParagraphStyle('Section',fontName='CMU',fontSize=12,leading=12,spaceBefore=4,spaceAfter=1,keepWithNext=True),
+ 'responsibility': ParagraphStyle('Responsibility',fontName='CMU',fontSize=10,leading=15,leftIndent=20,bulletIndent=9,bulletFontName='CMU',bulletFontSize=7),
  'paper_detail': ParagraphStyle('PaperDetail',fontName='CMU',fontSize=10,leading=15,leftIndent=11),
  'paper': ParagraphStyle('Paper',fontName='CMU',fontSize=10,leading=15,leftIndent=11,firstLineIndent=0,bulletIndent=0),
 }
@@ -125,7 +128,7 @@ section('Education')
 for x in D['education']:
  institution,_,location=x['title'].partition(' @ ')
  detail=x['detail'].split('\n')
- parts=[row('<b>'+e(institution)+'</b>',e(location)),row('<i>'+e(detail[0])+'</i>',e(x['dates']))]
+ parts=[row('• <b>'+e(institution)+'</b>',e(location)),row('<i>'+e(detail[0])+'</i>',e(x['dates']))]
  if len(detail)>1:
   parts[1]=row('<i>'+e(detail[0])+'</i> · '+e(detail[1]),e(x['dates']))
  if institution=='POSTECH':
@@ -151,8 +154,8 @@ section('Research & Industry Experience')
 for x in D['experience']:
  role,_,org=x['title'].partition(' · ')
  team, *responsibilities = x['detail'].split('\n')
- items = [row('<b>'+e(org)+'</b> @Seoul, South Korea',e(x['dates'])),para('<i>'+e(role)+',</i> '+e(team))]
- items += [para('• '+e(item),'paper') for item in responsibilities]
+ items = [row('• <b>'+e(role)+', '+e(org)+'</b>',e(x['dates'])),para('<i>'+e(team)+'</i> · Seoul, South Korea')]
+ items += [Paragraph(e(item), styles['responsibility'], bulletText='o') for item in responsibilities]
  story.append(KeepTogether(items+[Spacer(1,3)]))
 for key,label in [('awards','Honors & Awards'),('service','Teaching & Academic Service')]:
  section(label)

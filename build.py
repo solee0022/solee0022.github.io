@@ -77,7 +77,7 @@ styles = {
  'body': ParagraphStyle('Body',fontName='Times-Roman',fontSize=10,leading=13),
  'name': ParagraphStyle('Name',fontName='Times-Bold',fontSize=18,leading=21),
  'right': ParagraphStyle('Right',fontName='Times-Roman',fontSize=10,leading=13,alignment=TA_RIGHT),
- 'section': ParagraphStyle('Section',fontName='Times-Roman',fontSize=12,leading=12,spaceBefore=4,spaceAfter=1,keepWithNext=True),
+ 'section': ParagraphStyle('Section',fontName='Times-Roman',fontSize=12,leading=12,spaceBefore=2,spaceAfter=1,keepWithNext=True),
  'responsibility': ParagraphStyle('Responsibility',fontName='Times-Roman',fontSize=10,leading=13,leftIndent=20,bulletIndent=9,bulletFontName='Times-Roman',bulletFontSize=7),
  'paper_detail': ParagraphStyle('PaperDetail',fontName='Times-Roman',fontSize=10,leading=13,leftIndent=11),
  'paper': ParagraphStyle('Paper',fontName='Times-Roman',fontSize=10,leading=13,leftIndent=11,firstLineIndent=0,bulletIndent=0),
@@ -89,9 +89,9 @@ def row(left,right,name=False,indent=0):
  t=Table([[para(left,'name' if name else 'body'),para(right,'right')]],colWidths=[letter[0]-236,168],hAlign='LEFT')
  t.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(0,-1),indent),('LEFTPADDING',(1,0),(1,-1),0),('RIGHTPADDING',(0,0),(-1,-1),0),('TOPPADDING',(0,0),(-1,-1),0),('BOTTOMPADDING',(0,0),(-1,-1),0)]))
  return t
-story=[row(e(D['name']),'<link href="mailto:'+e(D['email'])+'">'+e(D['email'])+'</link>',True),row('<link href="https://solee0022.github.io">solee0022.github.io</link> | '+' | '.join('<link href="'+e(u)+'">'+e(k)+'</link>' for k,u in D['links'].items()),e(D['location'])),Spacer(1,3)]
+story=[row(e(D['name']),'<link href="mailto:'+e(D['email'])+'">'+e(D['email'])+'</link>',True),row('<link href="https://solee0022.github.io">solee0022.github.io</link> | '+' | '.join('<link href="'+e(u)+'">'+e(k)+'</link>' for k,u in D['links'].items()),e(D['location'])),Spacer(1,0)]
 def section(label):
- rule = HRFlowable(width='100%',thickness=.6,color='black',spaceAfter=2)
+ rule = HRFlowable(width='100%',thickness=.6,color='black',spaceAfter=1)
  rule.keepWithNext = True
  smallcaps=' '.join(word[0].upper()+'<font size=10>'+word[1:].upper()+'</font>' if len(word)>1 else word for word in label.split())
  story.extend([para(smallcaps,'section'),rule])
@@ -104,7 +104,7 @@ for x in D['education']:
   parts[1]=row('<i>'+e(detail[0])+'</i> · '+e(detail[1]),e(x['dates']),indent=11)
  if institution=='POSTECH':
   parts.append(para('<i>Advised by Prof. Gary Geunbae Lee, Prof. Jungseul Ok, and Prof. Yunsu Kim</i>','paper_detail'))
- story.append(KeepTogether(parts+[Spacer(1,3)]))
+ story.append(KeepTogether(parts+[Spacer(1,0)]))
 section('Research Interests')
 story.append(para(e('; '.join(D['interests']))+'.'))
 section('Research & Industry Experience')
@@ -113,30 +113,28 @@ for x in D['experience']:
  team, *responsibilities = x['detail'].split('\n')
  items = [row('• <b>'+e(org)+'</b>','Seoul, South Korea'),row('<i>'+e(role)+',</i> '+e(team),e(x['dates']),indent=11)]
  items += [Paragraph(e(item), styles['responsibility'], bulletText='o') for item in responsibilities]
- story.append(KeepTogether(items+[Spacer(1,3)]))
+ story.append(KeepTogether(items+[Spacer(1,0)]))
 section('Conference Publications')
 for p in D['publications']:
  authors=e(p['authors']).replace('Solee Im','<b>Solee Im</b>')
  title='<b><link href="'+e(p['url'])+'">'+e(p['title'])+'</link></b>'
  venue=e(p['venue'])+', '+p['year']+(' (Poster)' if p.get('status')=='Poster' else '')
- story.append(KeepTogether([para('• '+title,'paper'),para(authors,'paper_detail'),para('<i>'+venue+'</i>','paper_detail'),Spacer(1,3)]))
+ story.append(KeepTogether([para('• '+title,'paper'),para(authors,'paper_detail'),para('<i>'+venue+'</i>','paper_detail'),Spacer(1,0)]))
 story.append(para('* Equal contribution (co-first authors).'))
 # Flow continuously without a forced page break.
-review_start = len(story)
 section('Manuscripts Under Review')
 for p in D.get('under_review',[]):
  authors=e(p['authors']).replace('Solee Im','<b>Solee Im</b>')
- story.append(KeepTogether([para('• <b>'+e(p['title'])+'</b>','paper'),para(authors,'paper_detail'),para('<i>Under review, '+e(p['venue'])+'</i>','paper_detail'),Spacer(1,3)]))
+ story.append(KeepTogether([para('• <b>'+e(p['title'])+'</b>','paper'),para(authors,'paper_detail'),para('<i>Under review, '+e(p['venue'])+'</i>','paper_detail'),Spacer(1,0)]))
 story.append(para('* Equal contribution (co-first authors).'))
-story[review_start:] = [KeepTogether(story[review_start:])]
 for key,label in [('awards','Honors & Awards'),('service','Teaching & Academic Service')]:
  section(label)
  for x in D[key]:
-  story.append(KeepTogether([row('• <b>'+e(x['title'])+'</b> — '+e(x['detail']),e(x['dates'])),Spacer(1,3)]))
+  story.append(KeepTogether([row('• <b>'+e(x['title'])+'</b> — '+e(x['detail']),e(x['dates'])),Spacer(1,0)]))
 def footer(c,doc):
  c.setFont('Times-Roman',9)
  c.drawString(48,25,'Solee Im | Curriculum Vitae')
  c.drawRightString(letter[0]-48,25,str(doc.page))
-doc=SimpleDocTemplate(str(OUT/'Solee_Im_CV.pdf'),pagesize=letter,leftMargin=34,rightMargin=34,topMargin=24,bottomMargin=30,title='Solee Im - Curriculum Vitae',author='Solee Im')
+doc=SimpleDocTemplate(str(OUT/'Solee_Im_CV.pdf'),pagesize=letter,leftMargin=34,rightMargin=34,topMargin=18,bottomMargin=24,title='Solee Im - Curriculum Vitae',author='Solee Im')
 doc.build(story,onFirstPage=footer,onLaterPages=footer)
 print('Built homepage, online CV, and research-focused PDF CV.')

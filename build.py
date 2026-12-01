@@ -102,12 +102,12 @@ pdfmetrics.registerFont(TTFont('CMU-BoldItalic', str(font_path)))
 pdfmetrics.registerFontFamily('CMU',normal='CMU',bold='CMU-Bold',italic='CMU-Italic',boldItalic='CMU-BoldItalic')
 
 styles = {
- 'body': ParagraphStyle('Body',fontName='CMU',fontSize=10,leading=11),
+ 'body': ParagraphStyle('Body',fontName='CMU',fontSize=10,leading=15),
  'name': ParagraphStyle('Name',fontName='CMU-Bold',fontSize=18,leading=21),
- 'right': ParagraphStyle('Right',fontName='CMU',fontSize=10,leading=12,alignment=TA_RIGHT),
+ 'right': ParagraphStyle('Right',fontName='CMU',fontSize=10,leading=15,alignment=TA_RIGHT),
  'section': ParagraphStyle('Section',fontName='CMU',fontSize=12,leading=12,spaceBefore=4,spaceAfter=1,keepWithNext=True),
- 'paper_detail': ParagraphStyle('PaperDetail',fontName='CMU',fontSize=10,leading=12,leftIndent=11),
- 'paper': ParagraphStyle('Paper',fontName='CMU',fontSize=10,leading=12,leftIndent=11,firstLineIndent=0,bulletIndent=0),
+ 'paper_detail': ParagraphStyle('PaperDetail',fontName='CMU',fontSize=10,leading=15,leftIndent=11),
+ 'paper': ParagraphStyle('Paper',fontName='CMU',fontSize=10,leading=15,leftIndent=11,firstLineIndent=0,bulletIndent=0),
 }
 def para(text,sty='body'):
  text=text.replace('–','-').replace('—','-')

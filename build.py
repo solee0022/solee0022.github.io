@@ -60,6 +60,16 @@ cv_styles += '.cv-page h2{font-size:23px;border-top:0;border-bottom:1px solid va
 cv_styles += '.cv-page{line-height:1.3}.cv-page .entry p,.cv-page .entry li,.cv-page .paper h3,.cv-page .authors,.cv-page .venue,.cv-page .note{line-height:1.3}.cv-page .entry>div>p{margin-left:16px}.cv-page .entry ul{list-style-type:circle;padding-left:34px;font-size:16px}.cv-page .entry li{padding-left:0}.cv-page h2{font-variant:small-caps;letter-spacing:0}'
 cv = cv.replace('<link rel="stylesheet" href="style.css">', '<script src="theme.js"></script><link rel="stylesheet" href="home.css"><style>'+cv_styles+'</style>')
 cv = cv.replace('<button onclick="window.print()">Print CV</button>', '<button class="print-button" onclick="window.print()">Print CV</button><button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark</span></button>')
+cv_urls = [(paper['venue']+' '+paper['year'], paper['url']) for paper in D['publications']]
+cv_urls.extend([
+    ('Homepage', 'https://solee0022.github.io/'),
+    ('Google Scholar', 'https://scholar.google.com/citations?user=uIGLkUIAAAAJ'),
+    ('GitHub', 'https://github.com/solee0022'),
+    ('LinkedIn', 'https://www.linkedin.com/in/solee-im-414614225/'),
+])
+url_heading = 'Publication URLs and Professional Profiles'
+url_rows = ''.join(f'<div><b>{e(label)}</b> <a href="{e(url)}">{e(url)}</a></div>' for label, url in cv_urls)
+cv = cv.replace('<div class="social">'+links+'</div>', '').replace('</main>', '<section style="overflow-wrap:anywhere"><h2>'+url_heading+'</h2>'+url_rows+'</section></main>')
 (OUT / 'cv.html').write_text(cv)
 
 import sys
@@ -89,7 +99,7 @@ def row(left,right,name=False,indent=0):
  t=Table([[para(left,'name' if name else 'body'),para(right,'right')]],colWidths=[letter[0]-236,168],hAlign='LEFT')
  t.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(0,-1),indent),('LEFTPADDING',(1,0),(1,-1),0),('RIGHTPADDING',(0,0),(-1,-1),0),('TOPPADDING',(0,0),(-1,-1),0),('BOTTOMPADDING',(0,0),(-1,-1),0)]))
  return t
-story=[row(e(D['name']),'<link href="mailto:'+e(D['email'])+'">'+e(D['email'])+'</link>',True),row('<link href="https://solee0022.github.io">solee0022.github.io</link> | '+' | '.join('<link href="'+e(u)+'">'+e(k)+'</link>' for k,u in D['links'].items()),e(D['location'])),Spacer(1,0)]
+story=[row(e(D['name']), e(D['email']), True), row('AI Researcher, KT', e(D['location']))]
 def section(label):
  rule = HRFlowable(width='100%',thickness=.6,color='black',spaceAfter=1)
  rule.keepWithNext = True
@@ -131,6 +141,9 @@ for key,label in [('awards','Honors & Awards'),('service','Teaching & Academic S
  section(label)
  for x in D[key]:
   story.append(KeepTogether([row('• <b>'+e(x['title'])+'</b> — '+e(x['detail']),e(x['dates'])),Spacer(1,0)]))
+section(url_heading)
+for label, url in cv_urls:
+ story.append(para('<b>'+e(label)+'</b> <link href="'+e(url)+'">'+e(url)+'</link>'))
 def footer(c,doc):
  c.setFont('Times-Roman',9)
  c.drawString(48,25,'Solee Im | Curriculum Vitae')

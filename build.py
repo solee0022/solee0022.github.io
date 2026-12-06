@@ -60,6 +60,12 @@ cv_styles += '.cv-page h2{font-size:23px;border-top:0;border-bottom:1px solid va
 cv_styles += '.cv-page{line-height:1.3}.cv-page .entry p,.cv-page .entry li,.cv-page .paper h3,.cv-page .authors,.cv-page .venue,.cv-page .note{line-height:1.3}.cv-page .entry>div>p{margin-left:16px}.cv-page .entry ul{list-style-type:circle;padding-left:34px;font-size:16px}.cv-page .entry li{padding-left:0}.cv-page h2{font-variant:small-caps;letter-spacing:0}'
 cv = cv.replace('<link rel="stylesheet" href="style.css">', '<script src="theme.js"></script><link rel="stylesheet" href="home.css"><style>'+cv_styles+'</style>')
 cv = cv.replace('<button onclick="window.print()">Print CV</button>', '<button class="print-button" onclick="window.print()">Print CV</button><button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark</span></button>')
+training = [
+    ('Seoul National University', 'K-Digital Training in Big Data and Fintech', 'Dec. 2021 - May 2022'),
+    ('POSTECH and POSCO', 'Youth AI & Big Data Academy', 'Jul. 2021 - Oct. 2021'),
+]
+training_rows = ''.join(f'<div class="entry"><div><strong>{e(org)}</strong> · {e(course)}</div><time>{dates}</time></div>' for org, course, dates in training)
+cv = cv.replace('<section><h2>Research Interests', '<section><h2>Additional Training</h2>'+training_rows+'</section><section><h2>Research Interests')
 cv_urls = [(paper['venue']+' '+paper['year'], paper['url']) for paper in D['publications']]
 cv_urls.extend([
     ('Homepage', 'https://solee0022.github.io/'),
@@ -115,6 +121,9 @@ for x in D['education']:
  if institution=='POSTECH':
   parts.append(para('<i>Advised by Prof. Gary Geunbae Lee, Prof. Jungseul Ok, and Prof. Yunsu Kim</i>','paper_detail'))
  story.append(KeepTogether(parts+[Spacer(1,0)]))
+section('Additional Training')
+for org, course, dates in training:
+ story.append(row('<b>'+e(org)+'</b> · '+e(course),dates))
 section('Research Interests')
 story.append(para(e('; '.join(D['interests']))+'.'))
 section('Research & Industry Experience')

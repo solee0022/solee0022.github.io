@@ -7,6 +7,10 @@ for manuscript in SITE_D['under_review']:
     if manuscript['title'].startswith('When Knowledge Goes Stale:'):
         manuscript['url'] = 'https://arxiv.org/pdf/2612.11614'
 D = {**SITE_D, **SITE_D.get('cv', {})}
+D['publications'] = [
+    {**paper, 'authors': paper['authors'].replace('Gary Lee', 'Gary Geunbae Lee')}
+    for paper in D['publications']
+]
 D['links'] = {k: v for k, v in D['links'].items() if k not in ('DBLP', 'ORCID')}
 D['links']['GitHub'] = 'https://github.com/solee0022'
 D['email'] = 'imsol2277@gmail.com'

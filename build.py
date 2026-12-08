@@ -3,6 +3,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SITE_D = json.loads((ROOT / 'profile.json').read_text())
+for manuscript in SITE_D['under_review']:
+    if manuscript['title'].startswith('When Knowledge Goes Stale:'):
+        manuscript['url'] = 'https://arxiv.org/pdf/2612.11614'
 D = {**SITE_D, **SITE_D.get('cv', {})}
 D['links'] = {k: v for k, v in D['links'].items() if k not in ('DBLP', 'ORCID')}
 D['links']['GitHub'] = 'https://github.com/solee0022'
@@ -67,6 +70,7 @@ training = [
 training_rows = ''.join(f'<div class="entry"><div><strong>{e(org)}</strong> · {e(course)}</div><time>{dates}</time></div>' for org, course, dates in training)
 cv = cv.replace('<section><h2>Research Interests', '<section><h2>Additional Training</h2>'+training_rows+'</section><section><h2>Research Interests')
 cv_urls = [(paper['venue']+' '+paper['year'], paper['url']) for paper in D['publications']]
+cv_urls.extend(('arXiv '+p['url'].rsplit('/', 1)[-1], p['url']) for p in D['under_review'] if p.get('url'))
 cv_urls.extend([
     ('Homepage', 'https://solee0022.github.io/'),
     ('Google Scholar', 'https://scholar.google.com/citations?user=uIGLkUIAAAAJ'),

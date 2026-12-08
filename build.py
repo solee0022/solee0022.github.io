@@ -21,7 +21,13 @@ OUT.mkdir(exist_ok=True)
 e = html.escape
 def detail_text(value):
     return e(value).replace('\n', '<br/>').replace('cum laude', '<i>cum laude</i>')
-links = ' '.join(f'<a href="{e(url)}">{e(label)}</a>' for label, url in D['links'].items())
+profile_urls = [
+    ('Homepage', 'https://solee0022.github.io/'),
+    ('Google Scholar', 'https://scholar.google.com/citations?user=uIGLkUIAAAAJ'),
+    ('GitHub', 'https://github.com/solee0022'),
+    ('LinkedIn', 'https://www.linkedin.com/in/solee-im-414614225/'),
+]
+links = ' '.join(f'<a href="{e(url)}">{e(label)}</a>' for label, url in profile_urls)
 
 def papers():
     result = []
@@ -75,15 +81,10 @@ training_rows = ''.join(f'<div class="entry"><div><strong>{e(org)}</strong> · {
 cv = cv.replace('<section><h2>Research Interests', '<section><h2>Additional Training</h2>'+training_rows+'</section><section><h2>Research Interests')
 cv_urls = [(paper['venue']+' '+paper['year'], paper['url']) for paper in D['publications']]
 cv_urls.extend(('arXiv '+p['url'].rsplit('/', 1)[-1], p['url']) for p in D['under_review'] if p.get('url'))
-cv_urls.extend([
-    ('Homepage', 'https://solee0022.github.io/'),
-    ('Google Scholar', 'https://scholar.google.com/citations?user=uIGLkUIAAAAJ'),
-    ('GitHub', 'https://github.com/solee0022'),
-    ('LinkedIn', 'https://www.linkedin.com/in/solee-im-414614225/'),
-])
+cv_urls.extend(profile_urls)
 url_heading = 'Publication URLs and Professional Profiles'
 url_rows = ''.join(f'<div><b>{e(label)}</b> <a href="{e(url)}">{e(url)}</a></div>' for label, url in cv_urls)
-cv = cv.replace('<div class="social">'+links+'</div>', '').replace('</main>', '<section style="overflow-wrap:anywhere"><h2>'+url_heading+'</h2>'+url_rows+'</section></main>')
+cv = cv.replace('</main>', '<section style="overflow-wrap:anywhere"><h2>'+url_heading+'</h2>'+url_rows+'</section></main>')
 (OUT / 'cv.html').write_text(cv)
 
 import sys
@@ -114,6 +115,7 @@ def row(left,right,name=False,indent=0):
  t.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(0,-1),indent),('LEFTPADDING',(1,0),(1,-1),0),('RIGHTPADDING',(0,0),(-1,-1),0),('TOPPADDING',(0,0),(-1,-1),0),('BOTTOMPADDING',(0,0),(-1,-1),0)]))
  return t
 story=[row(e(D['name']), e(D['email']), True), row('AI Researcher, KT', e(D['location']))]
+story.append(para(' · '.join(f'<link href="{e(url)}" color="#194c78"><u>{e(label)}</u></link>' for label, url in profile_urls)))
 def section(label):
  rule = HRFlowable(width='100%',thickness=.6,color='black',spaceAfter=1)
  rule.keepWithNext = True

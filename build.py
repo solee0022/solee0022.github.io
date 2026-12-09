@@ -27,13 +27,25 @@ profile_urls = [
     ('GitHub', 'https://github.com/solee0022'),
     ('LinkedIn', 'https://www.linkedin.com/in/solee-im-414614225/'),
 ]
-links = ' '.join(f'<a href="{e(url)}">{e(label)}</a>' for label, url in profile_urls)
+cv_urls = [(paper['venue']+' '+paper['year'], paper['url']) for paper in D['publications']]
+cv_urls.extend(('arXiv '+p['url'].rsplit('/', 1)[-1], p['url']) for p in D['under_review'] if p.get('url'))
+cv_urls.extend(profile_urls)
+numbers = {url: i for i, (_, url) in enumerate(cv_urls, 1)}
+
+def reference(url, pdf=False):
+    if not url:
+        return ''
+    n = numbers[url]
+    tag = 'link' if pdf else 'a'
+    return f' <{tag} href="#ref-{n}">[{n}]</{tag}>'
+
+links = ' '.join(f'<a href="{e(url)}">{e(label)}</a>{reference(url)}' for label, url in profile_urls)
 
 def papers():
     result = []
     for p in D['publications']:
         authors = e(p['authors']).replace('Solee Im', '<strong>Solee Im</strong>')
-        result.append(f'''<article class="paper"><div class="paper-meta"><b>{e(p['year'])}</b><span>{e(p['tag'])}</span></div><h3><a href="{e(p['url'])}">{e(p['title'])}</a></h3><p class="authors">{authors}</p><p class="venue">{e(p['venue'])}, {e(p['year'])}{' · Poster' if p.get('status') == 'Poster' else ''}</p><a class="paper-link" href="{e(p['url'])}">Paper & publication details ↗</a></article>''')
+        result.append(f'''<article class="paper"><div class="paper-meta"><b>{e(p['year'])}</b><span>{e(p['tag'])}</span></div><h3><a href="{e(p['url'])}">{e(p['title'])}</a>{reference(p['url'])}</h3><p class="authors">{authors}</p><p class="venue">{e(p['venue'])}, {e(p['year'])}{' · Poster' if p.get('status') == 'Poster' else ''}</p><a class="paper-link" href="{e(p['url'])}">Paper & publication details ↗</a></article>''')
     return '\n'.join(result)
 
 def entries(key):
@@ -52,7 +64,7 @@ def additional_section(key, title):
     for p in D.get(key, []):
         authors = e(p['authors']).replace('Solee Im', '<strong>Solee Im</strong>')
         link = f'<a class="paper-link" href="{e(p["url"])}">Publication details ↗</a>' if p.get('url') else ''
-        items.append(f'<article class="paper"><div class="paper-meta"><b>{e(p.get("year", p["venue"].split()[-1]))}</b><span>{e(p.get("tag", ""))}</span></div><h3>{e(p["title"])}</h3><p class="authors">{authors}</p><p class="venue">{e(p["venue"])} · {e(p["status"])}</p>{link}</article>')
+        items.append(f'<article class="paper"><div class="paper-meta"><b>{e(p.get("year", p["venue"].split()[-1]))}</b><span>{e(p.get("tag", ""))}</span></div><h3>{e(p["title"])}{reference(p.get("url"))}</h3><p class="authors">{authors}</p><p class="venue">{e(p["venue"])} · {e(p["status"])}</p>{link}</article>')
     return '<section><div class="section-head"><h2>'+title+'</h2></div>'+''.join(items)+'</section>'
 
 review_html = additional_section('under_review', 'Manuscripts Under Review').replace('</section>', '<p class="note">* Equal contribution (co-first authors).</p></section>')
@@ -79,11 +91,8 @@ training = [
 ]
 training_rows = ''.join(f'<div class="entry"><div><strong>{e(org)}</strong> · {e(course)}</div><time>{dates}</time></div>' for org, course, dates in training)
 cv = cv.replace('<section><h2>Research Interests', '<section><h2>Additional Training</h2>'+training_rows+'</section><section><h2>Research Interests')
-cv_urls = [(paper['venue']+' '+paper['year'], paper['url']) for paper in D['publications']]
-cv_urls.extend(('arXiv '+p['url'].rsplit('/', 1)[-1], p['url']) for p in D['under_review'] if p.get('url'))
-cv_urls.extend(profile_urls)
 url_heading = 'Publication URLs and Professional Profiles'
-url_rows = ''.join(f'<div><b>{e(label)}</b> <a href="{e(url)}">{e(url)}</a></div>' for label, url in cv_urls)
+url_rows = ''.join(f'<div id="ref-{numbers[url]}" style="scroll-margin-top:90px"><b>[{numbers[url]}] {e(label)}</b> <a href="{e(url)}">{e(url)}</a></div>' for label, url in cv_urls)
 cv = cv.replace('</main>', '<section style="overflow-wrap:anywhere"><h2>'+url_heading+'</h2>'+url_rows+'</section></main>')
 (OUT / 'cv.html').write_text(cv)
 
@@ -115,7 +124,7 @@ def row(left,right,name=False,indent=0):
  t.setStyle(TableStyle([('VALIGN',(0,0),(-1,-1),'TOP'),('LEFTPADDING',(0,0),(0,-1),indent),('LEFTPADDING',(1,0),(1,-1),0),('RIGHTPADDING',(0,0),(-1,-1),0),('TOPPADDING',(0,0),(-1,-1),0),('BOTTOMPADDING',(0,0),(-1,-1),0)]))
  return t
 story=[row(e(D['name']), e(D['email']), True), row('AI Researcher, KT', e(D['location']))]
-story.append(para(' · '.join(f'<link href="{e(url)}" color="#194c78"><u>{e(label)}</u></link>' for label, url in profile_urls)))
+story.append(para(' · '.join(f'<link href="{e(url)}" color="#194c78"><u>{e(label)}</u></link>{reference(url, pdf=True)}' for label, url in profile_urls)))
 def section(label):
  rule = HRFlowable(width='100%',thickness=.6,color='black',spaceAfter=1)
  rule.keepWithNext = True
@@ -146,7 +155,7 @@ for x in D['experience']:
 section('Conference Publications')
 for p in D['publications']:
  authors=e(p['authors']).replace('Solee Im','<b>Solee Im</b>')
- title='<b><link href="'+e(p['url'])+'">'+e(p['title'])+'</link></b>'
+ title='<b><link href="'+e(p['url'])+'">'+e(p['title'])+'</link></b>'+reference(p['url'], pdf=True)
  venue=e(p['venue'])+', '+p['year']+(' (Poster)' if p.get('status')=='Poster' else '')
  story.append(KeepTogether([para('• '+title,'paper'),para(authors,'paper_detail'),para('<i>'+venue+'</i>','paper_detail'),Spacer(1,0)]))
 story.append(para('* Equal contribution (co-first authors).'))
@@ -154,7 +163,7 @@ story.append(para('* Equal contribution (co-first authors).'))
 section('Manuscripts Under Review')
 for p in D.get('under_review',[]):
  authors=e(p['authors']).replace('Solee Im','<b>Solee Im</b>')
- story.append(KeepTogether([para('• <b>'+e(p['title'])+'</b>','paper'),para(authors,'paper_detail'),para('<i>Under review, '+e(p['venue'])+'</i>','paper_detail'),Spacer(1,0)]))
+ story.append(KeepTogether([para('• <b>'+e(p['title'])+'</b>'+reference(p.get('url'), pdf=True),'paper'),para(authors,'paper_detail'),para('<i>Under review, '+e(p['venue'])+'</i>','paper_detail'),Spacer(1,0)]))
 story.append(para('* Equal contribution (co-first authors).'))
 for key,label in [('awards','Honors & Awards'),('service','Teaching & Academic Service')]:
  section(label)
@@ -162,7 +171,7 @@ for key,label in [('awards','Honors & Awards'),('service','Teaching & Academic S
   story.append(KeepTogether([row('• <b>'+e(x['title'])+'</b> — '+e(x['detail']),e(x['dates'])),Spacer(1,0)]))
 section(url_heading)
 for label, url in cv_urls:
- story.append(para('<b>'+e(label)+'</b> <link href="'+e(url)+'">'+e(url)+'</link>'))
+ story.append(para(f'<a name="ref-{numbers[url]}"/><b>[{numbers[url]}] '+e(label)+'</b> <link href="'+e(url)+'">'+e(url)+'</link>'))
 def footer(c,doc):
  c.setFont('Times-Roman',9)
  c.drawString(48,25,'Solee Im | Curriculum Vitae')

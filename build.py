@@ -65,7 +65,10 @@ def additional_section(key, title):
     for p in D.get(key, []):
         authors = e(p['authors']).replace('Solee Im', '<strong>Solee Im</strong>')
         link = f'<a class="paper-link" href="{e(p["url"])}">Publication details ↗</a>' if p.get('url') else ''
-        items.append(f'<article class="paper"><div class="paper-meta"><b>{e(p.get("year", p["venue"].split()[-1]))}</b><span>{e(p.get("tag", ""))}</span></div><h3>{e(p["title"])}{reference(p.get("url"))}</h3><p class="authors">{authors}</p><p class="venue">{e(p["venue"])} · {e(p["status"])}</p>{link}</article>')
+        paper_title = e(p['title'])
+        if p.get('url'):
+            paper_title = f'<a href="{e(p["url"])}">{paper_title}</a>'
+        items.append(f'<article class="paper"><div class="paper-meta"><b>{e(p.get("year", p["venue"].split()[-1]))}</b><span>{e(p.get("tag", ""))}</span></div><h3>{paper_title}{reference(p.get("url"))}</h3><p class="authors">{authors}</p><p class="venue">{e(p["venue"])} · {e(p["status"])}</p>{link}</article>')
     return '<section><div class="section-head"><h2>'+title+'</h2></div>'+''.join(items)+'</section>'
 
 review_html = additional_section('under_review', 'Manuscripts Under Review').replace('</section>', '<p class="note">* Equal contribution (co-first authors).</p></section>')
@@ -164,7 +167,10 @@ story.append(para('* Equal contribution (co-first authors).'))
 section('Manuscripts Under Review')
 for p in D.get('under_review',[]):
  authors=e(p['authors']).replace('Solee Im','<b>Solee Im</b>')
- story.append(KeepTogether([para('• <b>'+e(p['title'])+'</b>'+reference(p.get('url'), pdf=True),'paper'),para(authors,'paper_detail'),para('<i>Under review, '+e(p['venue'])+'</i>','paper_detail'),Spacer(1,0)]))
+ paper_title = e(p['title'])
+ if p.get('url'):
+  paper_title = f'<link href="{e(p["url"])}">{paper_title}</link>'
+ story.append(KeepTogether([para('• <b>'+paper_title+'</b>'+reference(p.get('url'), pdf=True),'paper'),para(authors,'paper_detail'),para('<i>Under review, '+e(p['venue'])+'</i>','paper_detail'),Spacer(1,0)]))
 story.append(para('* Equal contribution (co-first authors).'))
 for key,label in [('awards','Honors & Awards'),('service','Teaching & Academic Service')]:
  section(label)

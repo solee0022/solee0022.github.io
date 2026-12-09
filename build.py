@@ -37,7 +37,8 @@ def reference(url, pdf=False):
         return ''
     n = numbers[url]
     tag = 'link' if pdf else 'a'
-    return f' <{tag} href="#ref-{n}">[{n}]</{tag}>'
+    superscript = 'super' if pdf else 'sup'
+    return f'<{superscript}><{tag} href="#ref-{n}">[{n}]</{tag}></{superscript}>'
 
 links = ' '.join(f'<a href="{e(url)}">{e(label)}</a>{reference(url)}' for label, url in profile_urls)
 

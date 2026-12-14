@@ -7,6 +7,9 @@ for manuscript in SITE_D['under_review']:
     if manuscript['title'].startswith('When Knowledge Goes Stale:'):
         manuscript['url'] = 'https://arxiv.org/pdf/2612.11614'
 D = {**SITE_D, **SITE_D.get('cv', {})}
+for position in D['experience']:
+    if position['title'] == 'AI Researcher · KT':
+        position['title'] = 'AI Researcher (Full-time) · KT'
 D['publications'] = [
     {**paper, 'authors': paper['authors'].replace('Gary Lee', 'Gary Geunbae Lee')}
     for paper in D['publications']
